@@ -112,3 +112,97 @@ export const downloadCSV = (expenses: Expense[], filename: string = 'expenses.cs
     document.body.removeChild(link);
   }
 };
+
+export const exportToJSON = (expenses: Expense[]): string => {
+  return JSON.stringify(expenses, null, 2);
+};
+
+export const downloadJSON = (expenses: Expense[], filename: string = 'expenses.json'): void => {
+  const jsonContent = exportToJSON(expenses);
+  const blob = new Blob([jsonContent], { type: 'application/json;charset=utf-8;' });
+  const link = document.createElement('a');
+
+  if (link.download !== undefined) {
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', filename);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+};
+
+export const exportToPDF = (expenses: Expense[]): string => {
+  const totalAmount = expenses.reduce((sum, exp) => sum + exp.amount, 0);
+
+  const htmlContent = `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Expense Report</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 40px; }
+    h1 { color: #2563eb; border-bottom: 3px solid #2563eb; padding-bottom: 10px; }
+    .summary { background: #f3f4f6; padding: 15px; margin: 20px 0; border-radius: 5px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    th { background: #2563eb; color: white; padding: 12px; text-align: left; }
+    td { padding: 10px; border-bottom: 1px solid #e5e7eb; }
+    tr:nth-child(even) { background: #f9fafb; }
+    .total { font-weight: bold; font-size: 1.1em; margin-top: 20px; text-align: right; }
+    .footer { margin-top: 40px; text-align: center; color: #6b7280; font-size: 0.9em; }
+  </style>
+</head>
+<body>
+  <h1>Expense Report</h1>
+  <div class="summary">
+    <p><strong>Generated:</strong> ${new Date().toLocaleString()}</p>
+    <p><strong>Total Expenses:</strong> ${expenses.length}</p>
+    <p><strong>Total Amount:</strong> ${formatCurrency(totalAmount)}</p>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Category</th>
+        <th>Description</th>
+        <th>Amount</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${expenses.map(exp => `
+        <tr>
+          <td>${formatDate(exp.date)}</td>
+          <td>${exp.category}</td>
+          <td>${exp.description}</td>
+          <td>${formatCurrency(exp.amount)}</td>
+        </tr>
+      `).join('')}
+    </tbody>
+  </table>
+  <div class="total">
+    Total: ${formatCurrency(totalAmount)}
+  </div>
+  <div class="footer">
+    <p>Expense Tracker Report - Generated from Next.js Application</p>
+  </div>
+</body>
+</html>
+  `;
+
+  return htmlContent;
+};
+
+export const downloadPDF = (expenses: Expense[], filename: string = 'expenses.pdf'): void => {
+  const htmlContent = exportToPDF(expenses);
+  const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+
+  const printWindow = window.open(url, '_blank');
+  if (printWindow) {
+    printWindow.onload = () => {
+      printWindow.print();
+    };
+  }
+};
