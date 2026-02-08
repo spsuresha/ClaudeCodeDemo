@@ -55,3 +55,28 @@ export const CATEGORY_COLORS: Record<Category, string> = {
   Bills: '#ef4444',
   Other: '#6b7280'
 };
+
+export type ExportFormat = 'csv' | 'json' | 'pdf' | 'excel';
+export type ExportDestination = 'download' | 'email' | 'google-sheets' | 'dropbox' | 'onedrive' | 'google-drive';
+export type ExportTemplate = 'standard' | 'tax-report' | 'monthly-summary' | 'category-analysis';
+
+export interface ExportHistory {
+  id: string;
+  timestamp: string;
+  format: ExportFormat;
+  destination: ExportDestination;
+  template: ExportTemplate;
+  recordCount: number;
+  status: 'completed' | 'pending' | 'failed';
+  fileSize?: string;
+}
+
+export interface ExportSchedule {
+  id: string;
+  frequency: 'daily' | 'weekly' | 'monthly';
+  format: ExportFormat;
+  destination: ExportDestination;
+  template: ExportTemplate;
+  enabled: boolean;
+  nextRun: string;
+}

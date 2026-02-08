@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Expense, Category } from '@/types';
 import { storage } from '@/lib/storage';
-import { calculateSummary, filterExpenses, downloadCSV } from '@/lib/utils';
+import { calculateSummary, filterExpenses } from '@/lib/utils';
 import { ExpenseForm } from '@/components/ExpenseForm';
 import { ExpenseList } from '@/components/ExpenseList';
 import { Dashboard } from '@/components/Dashboard';
@@ -11,10 +11,12 @@ import { FilterBar } from '@/components/FilterBar';
 import { SpendingChart } from '@/components/SpendingChart';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
+import { ExportCloudModal } from '@/components/ExportCloudModal';
 
 export default function Home() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isExportCloudModalOpen, setIsExportCloudModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
   const [filters, setFilters] = useState({
@@ -53,11 +55,6 @@ export default function Home() {
       category: 'All',
       searchTerm: '',
     });
-  };
-
-  const handleExportCSV = () => {
-    const today = new Date().toISOString().split('T')[0];
-    downloadCSV(filteredExpenses, `expenses-${today}.csv`);
   };
 
   const filteredExpenses = useMemo(() => {
@@ -103,8 +100,8 @@ export default function Home() {
             <div className="flex gap-3">
               <Button
                 variant="secondary"
-                onClick={handleExportCSV}
-                disabled={filteredExpenses.length === 0}
+                onClick={() => setIsExportCloudModalOpen(true)}
+                disabled={expenses.length === 0}
               >
                 <svg
                   className="w-5 h-5 mr-2 inline"
@@ -119,7 +116,7 @@ export default function Home() {
                     d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
                   />
                 </svg>
-                Export CSV
+                Export & Sync
               </Button>
               <Button onClick={() => setIsAddModalOpen(true)}>
                 <svg
@@ -210,6 +207,12 @@ export default function Home() {
           onCancel={() => setIsAddModalOpen(false)}
         />
       </Modal>
+
+      <ExportCloudModal
+        isOpen={isExportCloudModalOpen}
+        onClose={() => setIsExportCloudModalOpen(false)}
+        expenses={expenses}
+      />
 
       <footer className="bg-white border-t border-gray-200 mt-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
