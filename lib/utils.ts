@@ -112,3 +112,23 @@ export const downloadCSV = (expenses: Expense[], filename: string = 'expenses.cs
     document.body.removeChild(link);
   }
 };
+
+export const exportToJSON = (expenses: Expense[]): string => {
+  return JSON.stringify(expenses, null, 2);
+};
+
+export const downloadJSON = (expenses: Expense[], filename: string = 'expenses.json'): void => {
+  const jsonContent = exportToJSON(expenses);
+  const blob = new Blob([jsonContent], { type: 'application/json;charset=utf-8;' });
+  const link = document.createElement('a');
+
+  if (link.download !== undefined) {
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', filename);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+};
